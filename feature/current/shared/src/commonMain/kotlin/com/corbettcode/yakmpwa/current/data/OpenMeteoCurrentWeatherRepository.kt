@@ -21,9 +21,10 @@ class OpenMeteoCurrentWeatherRepository(
             parameter("latitude", location.latitude)
             parameter("longitude", location.longitude)
             parameter("current", CURRENT_FIELDS)
+            parameter("hourly", HOURLY_FIELDS)
             parameter("daily", DAILY_FIELDS)
-            parameter("forecast_days", 1)
-            // "auto" makes `time` and the daily high/low follow the location's local day, not UTC.
+            parameter("forecast_days", FORECAST_DAYS)
+            // "auto" makes every `time` and the daily values follow the location's local day, not UTC.
             parameter("timezone", "auto")
             if (units == UnitSystem.IMPERIAL) {
                 parameter("temperature_unit", "fahrenheit")
@@ -44,6 +45,8 @@ class OpenMeteoCurrentWeatherRepository(
         private const val FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
         private const val CURRENT_FIELDS = "temperature_2m,apparent_temperature,relative_humidity_2m,is_day," +
             "precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m"
-        private const val DAILY_FIELDS = "temperature_2m_max,temperature_2m_min"
+        private const val HOURLY_FIELDS = "temperature_2m,weather_code,is_day,precipitation_probability"
+        private const val DAILY_FIELDS = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+        private const val FORECAST_DAYS = 7
     }
 }

@@ -13,8 +13,17 @@ import com.corbettcode.yakmpwa.current.domain.WeatherCondition
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 
-private const val SAMPLE_RESPONSE = """
+/** 30 hourly slots from 08:00 on the 29th; the 13:00 temperature is missing, as Open-Meteo sometimes sends. */
+private val SAMPLE_HOURS = (0 until 30).map { offset ->
+    val hour = 8 + offset
+    "2026-11-${29 + hour / 24}T${(hour % 24).toString().padStart(2, '0')}:00"
+}
+
+private val SAMPLE_RESPONSE = """
 {
   "latitude": 40.71,
   "longitude": -74.0,
@@ -34,10 +43,19 @@ private const val SAMPLE_RESPONSE = """
     "wind_direction_10m": 300,
     "wind_gusts_10m": 18.1
   },
+  "hourly": {
+    "time": [${SAMPLE_HOURS.joinToString { "\"$it\"" }}],
+    "temperature_2m": [${SAMPLE_HOURS.indices.joinToString { if (it == 5) "null" else "${40 + it}.0" }}],
+    "weather_code": [${SAMPLE_HOURS.joinToString { "3" }}],
+    "is_day": [${SAMPLE_HOURS.indices.joinToString { if (it < 9) "1" else "0" }}],
+    "precipitation_probability": [${SAMPLE_HOURS.indices.joinToString { "${it * 3}" }}]
+  },
   "daily": {
-    "time": ["2026-11-29"],
-    "temperature_2m_max": [52.0],
-    "temperature_2m_min": [39.5]
+    "time": ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"],
+    "weather_code": [2, 63, 3, 0, 71, 95, 45],
+    "temperature_2m_max": [52.0, 55.1, 48.7, 50.0, 33.2, 61.0, 44.4],
+    "temperature_2m_min": [39.5, 41.0, 32.9, 35.5, 25.0, 50.3, 38.8],
+    "precipitation_probability_max": [3, 100, 0, null, 80, 61, 10]
   }
 }
 """
@@ -55,6 +73,26 @@ class CurrentWeatherTest : StringSpec({
         weather.todayLow shouldBe 39.5
         weather.windDirectionDegrees shouldBe 300
         weather.observedAt shouldBe "2026-11-29T10:15"
+    }
+
+    "maps the local forecast, starting with the current hour" {
+        val forecast = lenientJson
+            .decodeFromString<OpenMeteoForecastDto>(SAMPLE_RESPONSE)
+            .toDomain(Location.DEFAULT, UnitSystem.IMPERIAL)
+            .forecast
+
+        forecast.hourly.size shouldBe 24
+        forecast.hourly.first().time shouldBe LocalDateTime(2026, 11, 29, 10, 0)
+        forecast.hourly.first().temperature shouldBe 42.0
+        forecast.hourly.last().time shouldBe LocalDateTime(2026, 11, 30, 10, 0)
+        forecast.hourly.none { it.time.hour == 13 && it.time.day == 29 } shouldBe true
+
+        forecast.daily.size shouldBe 7
+        forecast.daily[1].date shouldBe LocalDate(2026, 11, 30)
+        forecast.daily[1].date.dayOfWeek shouldBe DayOfWeek.MONDAY
+        forecast.daily[1].condition shouldBe WeatherCondition.RAIN
+        forecast.daily[1].precipitationProbability shouldBe 100
+        forecast.daily[3].precipitationProbability shouldBe null
     }
 
     "decodes WMO codes, falling back to UNKNOWN" {

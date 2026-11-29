@@ -17,4 +17,5 @@ data class CurrentWeather(
     , val windSpeed: Double
     , val windGusts: Double
     , val windDirectionDegrees: Int
+    , val forecast: LocalForecast
 )

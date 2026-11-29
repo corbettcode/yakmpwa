@@ -1,15 +1,24 @@
 package com.corbettcode.yakmpwa.current.data
 
 import com.corbettcode.yakmpwa.current.domain.CurrentWeather
+import com.corbettcode.yakmpwa.current.domain.DailyForecast
+import com.corbettcode.yakmpwa.current.domain.HourlyForecast
+import com.corbettcode.yakmpwa.current.domain.LocalForecast
 import com.corbettcode.yakmpwa.current.domain.Location
 import com.corbettcode.yakmpwa.current.domain.UnitSystem
 import com.corbettcode.yakmpwa.current.domain.WeatherCondition
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+
+private const val HOURS_AHEAD = 24
 
 @Serializable
 internal data class OpenMeteoForecastDto(
     val current: CurrentDto
+    , val hourly: HourlyDto
     , val daily: DailyDto
 )
 
@@ -29,30 +38,83 @@ internal data class CurrentDto(
     , @SerialName("wind_gusts_10m") val windGusts: Double
 )
 
+/** Open-Meteo sends forecasts as parallel arrays; values can be null where a model has no data. */
+@Serializable
+internal data class HourlyDto(
+    val time: List<String>
+    , @SerialName("temperature_2m") val temperature: List<Double?>
+    , @SerialName("weather_code") val weatherCode: List<Int?>
+    , @SerialName("is_day") val isDay: List<Int?>
+    , @SerialName("precipitation_probability") val precipitationProbability: List<Int?>
+)
+
 @Serializable
 internal data class DailyDto(
-    @SerialName("temperature_2m_max") val temperatureMax: List<Double>
-    , @SerialName("temperature_2m_min") val temperatureMin: List<Double>
+    val time: List<String>
+    , @SerialName("weather_code") val weatherCode: List<Int?>
+    , @SerialName("temperature_2m_max") val temperatureMax: List<Double?>
+    , @SerialName("temperature_2m_min") val temperatureMin: List<Double?>
+    , @SerialName("precipitation_probability_max") val precipitationProbabilityMax: List<Int?>
 )
 
 internal fun OpenMeteoForecastDto.toDomain(
     location: Location
     , units: UnitSystem
-): CurrentWeather = CurrentWeather(
-    location = location
-    , units = units
-    , observedAt = current.time
-    , condition = WeatherCondition.fromWmoCode(current.weatherCode)
-    , isDay = current.isDay == 1
-    , temperature = current.temperature
-    , apparentTemperature = current.apparentTemperature
-    , todayHigh = daily.temperatureMax.first()
-    , todayLow = daily.temperatureMin.first()
-    , relativeHumidity = current.relativeHumidity
-    , precipitation = current.precipitation
-    , cloudCover = current.cloudCover
-    , surfacePressureHpa = current.surfacePressure
-    , windSpeed = current.windSpeed
-    , windGusts = current.windGusts
-    , windDirectionDegrees = current.windDirection
-)
+): CurrentWeather {
+    val daily = daily.toDomain()
+    val today = daily.first()
+    return CurrentWeather(
+        location = location
+        , units = units
+        , observedAt = current.time
+        , condition = WeatherCondition.fromWmoCode(current.weatherCode)
+        , isDay = current.isDay == 1
+        , temperature = current.temperature
+        , apparentTemperature = current.apparentTemperature
+        , todayHigh = today.high
+        , todayLow = today.low
+        , relativeHumidity = current.relativeHumidity
+        , precipitation = current.precipitation
+        , cloudCover = current.cloudCover
+        , surfacePressureHpa = current.surfacePressure
+        , windSpeed = current.windSpeed
+        , windGusts = current.windGusts
+        , windDirectionDegrees = current.windDirection
+        , forecast = LocalForecast(
+            hourly = hourly.toDomain(startingAt = LocalDateTime.parse(current.time))
+            , daily = daily
+        )
+    )
+}
+
+/** The next [HOURS_AHEAD] hours, starting with the hour the current reading falls in. */
+private fun HourlyDto.toDomain(
+    startingAt: LocalDateTime
+): List<HourlyForecast> {
+    val currentHour = LocalDateTime(startingAt.date, LocalTime(startingAt.hour, 0))
+    return time
+        .indices
+        .mapNotNull { i ->
+            HourlyForecast(
+                time = LocalDateTime.parse(time[i])
+                , condition = WeatherCondition.fromWmoCode(weatherCode[i] ?: return@mapNotNull null)
+                , isDay = isDay[i] == 1
+                , temperature = temperature[i] ?: return@mapNotNull null
+                , precipitationProbability = precipitationProbability[i]
+            )
+        }
+        .filter { it.time >= currentHour }
+        .take(HOURS_AHEAD)
+}
+
+private fun DailyDto.toDomain(): List<DailyForecast> = time
+    .indices
+    .mapNotNull { i ->
+        DailyForecast(
+            date = LocalDate.parse(time[i])
+            , condition = WeatherCondition.fromWmoCode(weatherCode[i] ?: return@mapNotNull null)
+            , high = temperatureMax[i] ?: return@mapNotNull null
+            , low = temperatureMin[i] ?: return@mapNotNull null
+            , precipitationProbability = precipitationProbabilityMax[i]
+        )
+    }

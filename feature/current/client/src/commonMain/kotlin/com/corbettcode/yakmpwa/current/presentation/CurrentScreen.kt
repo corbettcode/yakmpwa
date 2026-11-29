@@ -168,6 +168,8 @@ private fun CurrentConditions(
     )
     Spacer(Modifier.height(32.dp))
     DetailGrid(weather.details())
+    Spacer(Modifier.height(32.dp))
+    ForecastSection(weather.forecast, weather.units)
 }
 
 @Composable

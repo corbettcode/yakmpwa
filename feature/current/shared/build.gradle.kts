@@ -31,6 +31,7 @@ kotlin {
         commonMain.dependencies {
             api(projects.core)
             api(libs.arrow.core)
+            api(libs.kotlinx.datetime)
             implementation(libs.kermit)
             api(libs.koin.core)
             implementation(libs.ktor.client.core)
