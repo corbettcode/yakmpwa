@@ -1,7 +1,7 @@
 package com.corbettcode.yakmpwa.current
 
 import com.corbettcode.yakmpwa.core.DomainError
-import com.corbettcode.yakmpwa.current.data.OpenMeteoCurrentWeatherRepository
+import com.corbettcode.yakmpwa.current.data.lenientJson
 import com.corbettcode.yakmpwa.current.data.OpenMeteoForecastDto
 import com.corbettcode.yakmpwa.current.data.toDomain
 import com.corbettcode.yakmpwa.current.domain.CurrentWeather
@@ -44,7 +44,7 @@ private const val SAMPLE_RESPONSE = """
 
 class CurrentWeatherTest : StringSpec({
     "maps an Open-Meteo response to the domain" {
-        val weather = OpenMeteoCurrentWeatherRepository.json
+        val weather = lenientJson
             .decodeFromString<OpenMeteoForecastDto>(SAMPLE_RESPONSE)
             .toDomain(Location.DEFAULT, UnitSystem.IMPERIAL)
 

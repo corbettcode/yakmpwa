@@ -1,6 +1,7 @@
 package com.corbettcode.yakmpwa.current.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,8 @@ import androidx.compose.ui.unit.sp
 import com.corbettcode.yakmpwa.core.logging.AppLogger
 import com.corbettcode.yakmpwa.current.domain.CurrentWeather
 import com.corbettcode.yakmpwa.current.domain.GetCurrentWeatherUseCase
+import com.corbettcode.yakmpwa.current.domain.SearchLocationsUseCase
+import com.corbettcode.yakmpwa.current.domain.SelectedLocation
 
 sealed interface CurrentUiState {
     data object Loading : CurrentUiState
@@ -57,15 +60,21 @@ sealed interface CurrentUiState {
 @Composable
 fun CurrentScreen(
     getWeather: GetCurrentWeatherUseCase
+    , searchLocations: SearchLocationsUseCase
+    , selectedLocation: SelectedLocation
 ) {
+    var location by remember { mutableStateOf(selectedLocation.current()) }
+    var isPickingLocation by remember { mutableStateOf(false) }
     var state by remember { mutableStateOf<CurrentUiState>(CurrentUiState.Loading) }
     var refreshRequests by remember { mutableIntStateOf(0) }
-    LaunchedEffect(refreshRequests) {
-        // Keep the last reading on screen while refreshing instead of flashing back to a spinner.
+    LaunchedEffect(location, refreshRequests) {
+        // Keep the last reading on screen while refreshing the same place, instead of flashing back to a
+        // spinner; a different place gets the spinner so the old city's numbers are never shown under the new name.
         state = (state as? CurrentUiState.Loaded)
+            ?.takeIf { it.weather.location == location }
             ?.copy(isRefreshing = true)
             ?: CurrentUiState.Loading
-        state = getWeather().fold(
+        state = getWeather(location).fold(
             { CurrentUiState.Error(it.message) }
             , { CurrentUiState.Loaded(it) }
         )
@@ -88,14 +97,32 @@ fun CurrentScreen(
                     weather = s.weather
                     , isRefreshing = s.isRefreshing
                     , onRefresh = { refreshRequests++ }
+                    , onChangeLocation = { isPickingLocation = true }
                 )
                 is CurrentUiState.Error -> LoadError(
                     message = s.message
                     , onRetry = { refreshRequests++ }
+                    , onChangeLocation = { isPickingLocation = true }
                     , modifier = Modifier.align(Alignment.Center)
                 )
             }
         }
+    }
+    if (isPickingLocation) {
+        LocationPickerDialog(
+            currentLocation = location
+            , searchLocations = searchLocations
+            , onSelect = {
+                selectedLocation.select(it)
+                location = it
+                isPickingLocation = false
+            }
+            , onUseDefault = {
+                location = selectedLocation.resetToDefault()
+                isPickingLocation = false
+            }
+            , onDismiss = { isPickingLocation = false }
+        )
     }
 }
 
@@ -104,6 +131,7 @@ private fun CurrentConditions(
     weather: CurrentWeather
     , isRefreshing: Boolean
     , onRefresh: () -> Unit
+    , onChangeLocation: () -> Unit
 ) = Column(
     modifier = Modifier
         .widthIn(max = 560.dp)
@@ -112,7 +140,7 @@ private fun CurrentConditions(
         .padding(24.dp)
     , horizontalAlignment = Alignment.CenterHorizontally
 ) {
-    Header(weather, isRefreshing, onRefresh)
+    Header(weather, isRefreshing, onRefresh, onChangeLocation)
     Spacer(Modifier.height(24.dp))
     WeatherGlyph(
         condition = weather.condition
@@ -147,11 +175,16 @@ private fun Header(
     weather: CurrentWeather
     , isRefreshing: Boolean
     , onRefresh: () -> Unit
+    , onChangeLocation: () -> Unit
 ) = Row(
     modifier = Modifier.fillMaxWidth()
     , verticalAlignment = Alignment.CenterVertically
 ) {
-    Column(Modifier.weight(1f)) {
+    Column(
+        Modifier
+            .weight(1f)
+            .clickable(onClickLabel = "Change location", onClick = onChangeLocation)
+    ) {
         Text(
             text = weather.location.name
             , style = MaterialTheme.typography.headlineSmall
@@ -161,6 +194,12 @@ private fun Header(
             text = "Updated ${weather.observedTime()} · ${weather.units.temperatureSymbol}"
             , style = MaterialTheme.typography.bodySmall
             , color = LocalContentColor.current.copy(alpha = 0.8f)
+        )
+    }
+    TextButton(onClick = onChangeLocation) {
+        Text(
+            text = "Change"
+            , color = Color.White
         )
     }
     TextButton(
@@ -221,6 +260,7 @@ private fun DetailTile(
 private fun LoadError(
     message: String
     , onRetry: () -> Unit
+    , onChangeLocation: () -> Unit
     , modifier: Modifier = Modifier
 ) = Column(
     modifier = modifier.padding(24.dp)
@@ -240,5 +280,8 @@ private fun LoadError(
     Spacer(Modifier.height(16.dp))
     OutlinedButton(onClick = onRetry) {
         Text("Try again", color = Color.White)
+    }
+    TextButton(onClick = onChangeLocation) {
+        Text("Change location", color = Color.White)
     }
 }

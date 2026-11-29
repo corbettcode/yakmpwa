@@ -3,7 +3,11 @@ package com.corbettcode.yakmpwa.current
 import androidx.compose.runtime.Composable
 import com.corbettcode.yakmpwa.core.ui.Feature
 import com.corbettcode.yakmpwa.current.data.OpenMeteoCurrentWeatherRepository
+import com.corbettcode.yakmpwa.current.data.OpenMeteoGeocodingRepository
+import com.corbettcode.yakmpwa.current.data.PreferenceSelectedLocationRepository
 import com.corbettcode.yakmpwa.current.domain.GetCurrentWeatherUseCase
+import com.corbettcode.yakmpwa.current.domain.SearchLocationsUseCase
+import com.corbettcode.yakmpwa.current.domain.SelectedLocation
 import com.corbettcode.yakmpwa.current.presentation.CurrentScreen
 
 object CurrentFeature : Feature {
@@ -11,5 +15,11 @@ object CurrentFeature : Feature {
     private val getWeather by lazy {
         GetCurrentWeatherUseCase(OpenMeteoCurrentWeatherRepository())
     }
-    @Composable override fun Content() = CurrentScreen(getWeather)
+    private val searchLocations by lazy {
+        SearchLocationsUseCase(OpenMeteoGeocodingRepository())
+    }
+    private val selectedLocation by lazy {
+        SelectedLocation(PreferenceSelectedLocationRepository())
+    }
+    @Composable override fun Content() = CurrentScreen(getWeather, searchLocations, selectedLocation)
 }
