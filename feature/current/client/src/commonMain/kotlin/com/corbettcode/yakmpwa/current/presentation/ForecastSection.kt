@@ -2,7 +2,10 @@ package com.corbettcode.yakmpwa.current.presentation
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,20 +15,32 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.corbettcode.yakmpwa.current.domain.DailyForecast
@@ -33,10 +48,16 @@ import com.corbettcode.yakmpwa.current.domain.HourlyForecast
 import com.corbettcode.yakmpwa.current.domain.LocalForecast
 import com.corbettcode.yakmpwa.current.domain.UnitSystem
 import kotlinx.datetime.DayOfWeek
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 
 /** Below this the chance of rain is noise and only clutters the row. */
 private const val MIN_SHOWN_PRECIPITATION_PROBABILITY = 20
+
+/** How far one arrow click moves the hourly strip, as a share of its visible width; the rest stays for context. */
+private const val PAGE_FRACTION = 0.8f
+
+private val WHEEL_STEP = 48.dp
 
 private val RAIN_TEXT_COLOR = Color(0xFFB3E5FC)
 private val COOL_COLOR = Color(0xFF81D4FA)
@@ -92,8 +113,113 @@ private fun ForecastCard(
 private fun HourlyStrip(
     hours: List<HourlyForecast>
     , units: UnitSystem
+) {
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    fun page(
+        direction: Float
+    ) {
+        scope.launch {
+            listState.animateScrollBy(direction * listState.layoutInfo.viewportSize.width * PAGE_FRACTION)
+        }
+    }
+    Box(Modifier.fillMaxWidth()) {
+        HourlyRow(
+            hours = hours
+            , units = units
+            , listState = listState
+            , modifier = Modifier
+                .fillMaxWidth()
+                .wheelScrollsHorizontally(listState)
+        )
+        if (listState.canScrollBackward) {
+            StripArrow(
+                pointsLeft = true
+                , onClick = { page(-1f) }
+                , modifier = Modifier.align(Alignment.CenterStart)
+            )
+        }
+        if (listState.canScrollForward) {
+            StripArrow(
+                pointsLeft = false
+                , onClick = { page(1f) }
+                , modifier = Modifier.align(Alignment.CenterEnd)
+            )
+        }
+    }
+}
+
+/**
+ * Touch screens swipe the row natively, but a mouse can't: Compose doesn't scroll on mouse drag, and a plain
+ * wheel scrolls the page. Over the strip, the wheel scrolls the hours instead, until the strip reaches an end.
+ */
+private fun Modifier.wheelScrollsHorizontally(
+    state: LazyListState
+): Modifier = pointerInput(state) {
+    val pixelsPerWheelStep = WHEEL_STEP.toPx()
+    awaitPointerEventScope {
+        while (true) {
+            // Initial pass sees the wheel before the page's vertical scroll does, so it can claim it.
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (event.type != PointerEventType.Scroll) continue
+            val change = event.changes.firstOrNull() ?: continue
+            val delta = change.scrollDelta
+            // Sideways wheels and trackpad swipes already scroll the row by themselves.
+            if (delta.y == 0f || delta.x != 0f) continue
+            val canMove = if (delta.y > 0) state.canScrollForward else state.canScrollBackward
+            if (!canMove) continue
+            state.dispatchRawDelta(delta.y * pixelsPerWheelStep)
+            change.consume()
+        }
+    }
+}
+
+@Composable
+private fun StripArrow(
+    pointsLeft: Boolean
+    , onClick: () -> Unit
+    , modifier: Modifier = Modifier
+) = Box(
+    modifier = modifier
+        .padding(horizontal = 4.dp)
+        .size(32.dp)
+        .clip(CircleShape)
+        .background(Color.Black.copy(alpha = 0.35f))
+        .clickable(onClick = onClick)
+        .semantics {
+            contentDescription = if (pointsLeft) "Earlier hours" else "Later hours"
+        }
+    , contentAlignment = Alignment.Center
+) {
+    Canvas(Modifier.size(12.dp)) {
+        val tip = if (pointsLeft) 0.3f else 0.7f
+        val tail = if (pointsLeft) 0.7f else 0.3f
+        drawPath(
+            path = Path().apply {
+                moveTo(size.width * tail, size.height * 0.1f)
+                lineTo(size.width * tip, size.height * 0.5f)
+                lineTo(size.width * tail, size.height * 0.9f)
+            }
+            , color = Color.White
+            , style = Stroke(
+                width = 2.dp.toPx()
+                , cap = StrokeCap.Round
+                , join = StrokeJoin.Round
+            )
+        )
+    }
+}
+
+@Composable
+private fun HourlyRow(
+    hours: List<HourlyForecast>
+    , units: UnitSystem
+    , listState: LazyListState
+    , modifier: Modifier = Modifier
 ) = LazyRow(
-    horizontalArrangement = Arrangement.spacedBy(4.dp)
+    state = listState
+    , modifier = modifier
+    , horizontalArrangement = Arrangement.spacedBy(4.dp)
     , contentPadding = PaddingValues(horizontal = 12.dp)
 ) {
     itemsIndexed(hours) { index, hour ->
