@@ -12,6 +12,9 @@ The home screen (`feature/current`) shows the weather for one location:
   wind, gusts, precipitation, cloud cover and pressure. The background follows the condition and day/night.
 - **Local forecast**: the next 24 hours (time, icon, chance of rain, temperature) and a 7-day list with each day's
   low/high on a shared weekly scale.
+- **Air quality**: the US AQI with its EPA band, colour scale and health advice, plus PM2.5, PM10, ozone, nitrogen
+  dioxide, sulfur dioxide and carbon monoxide. It comes from a separate Open-Meteo service, so if it fails only this
+  section says so.
 - **Location**: defaults to New York, NY. Tap the location name or **Change** to search for a city (Open-Meteo geocoding);
   **Use default** goes back to New York.
 - **Remembered choice**: the selected location is saved through `core`'s `PreferenceStore`: a cookie on web
@@ -21,7 +24,7 @@ The home screen (`feature/current`) shows the weather for one location:
 Units are imperial (°F, mph, in, inHg) for every location; change `UnitSystem.DEFAULT` for metric. The default location
 is `Location.DEFAULT`.
 
-All requests go to `api.open-meteo.com` and `geocoding-api.open-meteo.com`; there is no backend of our own.
+All requests go to `api.open-meteo.com`, `air-quality-api.open-meteo.com` and `geocoding-api.open-meteo.com`; there is no backend of our own.
 
 ## Setup
 Includes the Gradle 9.9.0 wrapper: run `./gradlew` (or `gradlew.bat` on Windows); no Gradle install needed.
@@ -41,7 +44,7 @@ feature/
     client/                 KMP + Compose, client targets only
       presentation/         UI state + Compose screens
       <Slice>Feature.kt     slice composition root for the app shell
-  current/                  home screen: current conditions, local forecast, location picker
+  current/                  home screen: current conditions, local forecast, air quality, location picker
 app/
   sharedUI/                 Compose app shell (App, AppFeatures: registry of slices), depends on every feature/<slice>/client
   androidApp/               Android entry point

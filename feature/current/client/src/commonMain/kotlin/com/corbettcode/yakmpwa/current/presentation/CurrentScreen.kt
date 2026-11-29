@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.corbettcode.yakmpwa.core.logging.AppLogger
 import com.corbettcode.yakmpwa.current.domain.CurrentWeather
+import com.corbettcode.yakmpwa.current.domain.GetAirQualityUseCase
 import com.corbettcode.yakmpwa.current.domain.GetCurrentWeatherUseCase
 import com.corbettcode.yakmpwa.current.domain.SearchLocationsUseCase
 import com.corbettcode.yakmpwa.current.domain.SelectedLocation
@@ -60,6 +61,7 @@ sealed interface CurrentUiState {
 @Composable
 fun CurrentScreen(
     getWeather: GetCurrentWeatherUseCase
+    , getAirQuality: GetAirQualityUseCase
     , searchLocations: SearchLocationsUseCase
     , selectedLocation: SelectedLocation
 ) {
@@ -80,6 +82,17 @@ fun CurrentScreen(
         )
         AppLogger.d { "current weather: $state" }
     }
+    // Loaded on its own so a failure here (it is a separate Open-Meteo service) only affects its own section.
+    var airQuality by remember { mutableStateOf<AirQualityUiState>(AirQualityUiState.Loading) }
+    LaunchedEffect(location, refreshRequests) {
+        airQuality = (airQuality as? AirQualityUiState.Loaded)
+            ?.takeIf { it.location == location }
+            ?: AirQualityUiState.Loading
+        airQuality = getAirQuality(location).fold(
+            { AirQualityUiState.Unavailable(it.message) }
+            , { AirQualityUiState.Loaded(location, it) }
+        )
+    }
     val weather = (state as? CurrentUiState.Loaded)?.weather
     CompositionLocalProvider(LocalContentColor provides Color.White) {
         Box(
@@ -95,6 +108,7 @@ fun CurrentScreen(
                 )
                 is CurrentUiState.Loaded -> CurrentConditions(
                     weather = s.weather
+                    , airQuality = airQuality
                     , isRefreshing = s.isRefreshing
                     , onRefresh = { refreshRequests++ }
                     , onChangeLocation = { isPickingLocation = true }
@@ -129,6 +143,7 @@ fun CurrentScreen(
 @Composable
 private fun CurrentConditions(
     weather: CurrentWeather
+    , airQuality: AirQualityUiState
     , isRefreshing: Boolean
     , onRefresh: () -> Unit
     , onChangeLocation: () -> Unit
@@ -170,6 +185,8 @@ private fun CurrentConditions(
     DetailGrid(weather.details())
     Spacer(Modifier.height(32.dp))
     ForecastSection(weather.forecast, weather.units)
+    Spacer(Modifier.height(32.dp))
+    AirQualitySection(airQuality)
 }
 
 @Composable
@@ -216,7 +233,7 @@ private fun Header(
 }
 
 @Composable
-private fun DetailGrid(
+internal fun DetailGrid(
     details: List<WeatherDetail>
 ) = Column(
     modifier = Modifier.fillMaxWidth()
