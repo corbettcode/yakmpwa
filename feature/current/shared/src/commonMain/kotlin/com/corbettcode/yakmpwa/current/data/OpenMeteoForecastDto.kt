@@ -55,6 +55,8 @@ internal data class DailyDto(
     , @SerialName("temperature_2m_max") val temperatureMax: List<Double?>
     , @SerialName("temperature_2m_min") val temperatureMin: List<Double?>
     , @SerialName("precipitation_probability_max") val precipitationProbabilityMax: List<Int?>
+    , val sunrise: List<String?>
+    , val sunset: List<String?>
 )
 
 internal fun OpenMeteoForecastDto.toDomain(
@@ -63,10 +65,11 @@ internal fun OpenMeteoForecastDto.toDomain(
 ): CurrentWeather {
     val daily = daily.toDomain()
     val today = daily.first()
+    val observedAt = LocalDateTime.parse(current.time)
     return CurrentWeather(
         location = location
         , units = units
-        , observedAt = current.time
+        , observedAt = observedAt
         , condition = WeatherCondition.fromWmoCode(current.weatherCode)
         , isDay = current.isDay == 1
         , temperature = current.temperature
@@ -81,7 +84,7 @@ internal fun OpenMeteoForecastDto.toDomain(
         , windGusts = current.windGusts
         , windDirectionDegrees = current.windDirection
         , forecast = LocalForecast(
-            hourly = hourly.toDomain(startingAt = LocalDateTime.parse(current.time))
+            hourly = hourly.toDomain(startingAt = observedAt)
             , daily = daily
         )
     )
@@ -110,11 +113,17 @@ private fun HourlyDto.toDomain(
 private fun DailyDto.toDomain(): List<DailyForecast> = time
     .indices
     .mapNotNull { i ->
+        val sunrise = sunrise[i]?.let(LocalDateTime::parse)
+        val sunset = sunset[i]?.let(LocalDateTime::parse)
+        // Polar night and midnight sun both come back as sunrise == sunset == 00:00.
+        val crossesHorizon = sunrise != null && sunset != null && sunset > sunrise
         DailyForecast(
             date = LocalDate.parse(time[i])
             , condition = WeatherCondition.fromWmoCode(weatherCode[i] ?: return@mapNotNull null)
             , high = temperatureMax[i] ?: return@mapNotNull null
             , low = temperatureMin[i] ?: return@mapNotNull null
             , precipitationProbability = precipitationProbabilityMax[i]
+            , sunrise = sunrise.takeIf { crossesHorizon }
+            , sunset = sunset.takeIf { crossesHorizon }
         )
     }

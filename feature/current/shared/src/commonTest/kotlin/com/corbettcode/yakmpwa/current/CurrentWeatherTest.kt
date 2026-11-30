@@ -55,7 +55,11 @@ private val SAMPLE_RESPONSE = """
     "weather_code": [2, 63, 3, 0, 71, 95, 45],
     "temperature_2m_max": [52.0, 55.1, 48.7, 50.0, 33.2, 61.0, 44.4],
     "temperature_2m_min": [39.5, 41.0, 32.9, 35.5, 25.0, 50.3, 38.8],
-    "precipitation_probability_max": [3, 100, 0, null, 80, 61, 10]
+    "precipitation_probability_max": [3, 100, 0, null, 80, 61, 10],
+    "sunrise": ["2026-11-29T06:58", "2026-11-30T06:59", "2026-12-01T00:00", "2026-12-02T07:01", null,
+      "2026-12-04T07:03", "2026-12-05T07:04"],
+    "sunset": ["2026-11-29T16:29", "2026-11-30T16:29", "2026-12-01T00:00", "2026-12-02T16:28", "2026-12-03T16:28",
+      "2026-12-04T16:28", "2026-12-05T16:28"]
   }
 }
 """
@@ -72,7 +76,7 @@ class CurrentWeatherTest : StringSpec({
         weather.todayHigh shouldBe 52.0
         weather.todayLow shouldBe 39.5
         weather.windDirectionDegrees shouldBe 300
-        weather.observedAt shouldBe "2026-11-29T10:15"
+        weather.observedAt shouldBe LocalDateTime(2026, 11, 29, 10, 15)
     }
 
     "maps the local forecast, starting with the current hour" {
@@ -93,6 +97,23 @@ class CurrentWeatherTest : StringSpec({
         forecast.daily[1].condition shouldBe WeatherCondition.RAIN
         forecast.daily[1].precipitationProbability shouldBe 100
         forecast.daily[3].precipitationProbability shouldBe null
+    }
+
+    "maps sunrise and sunset, dropping days where the sun doesn't cross the horizon" {
+        val daily = lenientJson
+            .decodeFromString<OpenMeteoForecastDto>(SAMPLE_RESPONSE)
+            .toDomain(Location.DEFAULT, UnitSystem.IMPERIAL)
+            .forecast
+            .daily
+
+        daily[0].sunrise shouldBe LocalDateTime(2026, 11, 29, 6, 58)
+        daily[0].sunset shouldBe LocalDateTime(2026, 11, 29, 16, 29)
+        // Polar night: Open-Meteo reports both as midnight.
+        daily[2].sunrise shouldBe null
+        daily[2].sunset shouldBe null
+        // One side missing makes the other meaningless on its own.
+        daily[4].sunrise shouldBe null
+        daily[4].sunset shouldBe null
     }
 
     "decodes WMO codes, falling back to UNKNOWN" {

@@ -23,4 +23,7 @@ data class DailyForecast(
     , val high: Double
     , val low: Double
     , val precipitationProbability: Int?
+    /** Both null when the sun doesn't cross the horizon that day (polar night or midnight sun). */
+    , val sunrise: LocalDateTime?
+    , val sunset: LocalDateTime?
 )

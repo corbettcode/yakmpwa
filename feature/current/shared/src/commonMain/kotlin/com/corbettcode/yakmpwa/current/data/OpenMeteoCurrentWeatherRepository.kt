@@ -46,7 +46,8 @@ class OpenMeteoCurrentWeatherRepository(
         private const val CURRENT_FIELDS = "temperature_2m,apparent_temperature,relative_humidity_2m,is_day," +
             "precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m"
         private const val HOURLY_FIELDS = "temperature_2m,weather_code,is_day,precipitation_probability"
-        private const val DAILY_FIELDS = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+        private const val DAILY_FIELDS = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max," +
+            "sunrise,sunset"
         private const val FORECAST_DAYS = 7
     }
 }

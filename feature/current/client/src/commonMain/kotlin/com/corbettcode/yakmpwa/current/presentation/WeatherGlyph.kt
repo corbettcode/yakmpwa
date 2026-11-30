@@ -62,7 +62,7 @@ internal fun skyBrush(
     }
 )
 
-private val SUN_COLOR = Color(0xFFFFD54F)
+internal val SUN_COLOR = Color(0xFFFFD54F)
 private val MOON_COLOR = Color(0xFFFFF3C4)
 private val CLOUD_COLOR = Color(0xFFF5F7FA)
 private val DARK_CLOUD_COLOR = Color(0xFFB0BEC5)

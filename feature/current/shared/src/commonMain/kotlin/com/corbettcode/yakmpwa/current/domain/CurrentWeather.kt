@@ -1,9 +1,12 @@
 package com.corbettcode.yakmpwa.current.domain
 
+import kotlinx.datetime.LocalDateTime
+
 data class CurrentWeather(
     val location: Location
     , val units: UnitSystem
-    , val observedAt: String
+    /** Local wall-clock time at the location. */
+    , val observedAt: LocalDateTime
     , val condition: WeatherCondition
     , val isDay: Boolean
     , val temperature: Double

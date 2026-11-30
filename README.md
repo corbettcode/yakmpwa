@@ -12,6 +12,8 @@ The home screen (`feature/current`) shows the weather for one location:
   wind, gusts, precipitation, cloud cover and pressure. The background follows the condition and day/night.
 - **Local forecast**: the next 24 hours (time, icon, chance of rain, temperature) and a 7-day list with each day's
   low/high on a shared weekly scale.
+- **Sunrise & sunset**: today's times, length of daylight, an arc showing where the sun is now, and a countdown to the
+  next sunrise or sunset.
 - **Air quality**: the US AQI with its EPA band, colour scale and health advice, plus PM2.5, PM10, ozone, nitrogen
   dioxide, sulfur dioxide and carbon monoxide. It comes from a separate Open-Meteo service, so if it fails only this
   section says so.
