@@ -5,6 +5,12 @@ A weather app built with Kotlin Multiplatform and Compose Multiplatform, using d
 Targets: Android, iOS, Desktop (JVM), Web (JS + Wasm)
 Libraries: arrow, datetime, kermit, koin, kotest, ktor, serialization
 
+<p align="center">
+  <img src="docs/screenshots/home-current.png" alt="First screen for New York: current conditions, detail tiles, and sunrise and sunset" width="300">
+  &nbsp;
+  <img src="docs/screenshots/home.png" alt="Whole home screen for New York: current conditions, sunrise and sunset, local forecast and air quality" width="300">
+</p>
+
 ## Features
 The home screen (`feature/current`) shows the weather for one location:
 
@@ -71,3 +77,7 @@ if you add another entry activity.
 - Web (JS): `./gradlew :app:webApp:jsBrowserDevelopmentRun`
 - iOS: see `app/iosApp/README.md`
 - Tests: `./gradlew allTests`
+- Screenshot: `./gradlew :app:desktopApp:screenshot` renders the desktop app offscreen (no window needed) with live data
+  for the default location and overwrites both images in `docs/screenshots`: `home-current.png` (the first screen,
+  through sunrise & sunset) and `home.png` (the whole page). It uses an empty preferences folder, so a
+  location you saved while running the app never appears in the image.
