@@ -61,8 +61,20 @@ sealed interface CurrentUiState {
     ) : CurrentUiState
 }
 
+/**
+ * Displays the current conditions screen for the selected location.
+ *
+ * The screen loads current weather and air quality independently, shows loading and error states,
+ * supports manual refresh, and allows the user to choose a different location or reset to the
+ * default location.
+ *
+ * @param getWeather use case used to load current weather for the active location.
+ * @param getAirQuality use case used to load air quality for the active location.
+ * @param searchLocations use case used by the location picker to search for locations.
+ * @param selectedLocation source of the persisted selected location and destination for location changes.
+ */
 @Composable
-fun CurrentScreen(
+fun CurrentForecastScreen(
     getWeather: GetCurrentWeatherUseCase
     , getAirQuality: GetAirQualityUseCase
     , searchLocations: SearchLocationsUseCase
@@ -72,31 +84,44 @@ fun CurrentScreen(
     var isPickingLocation by remember { mutableStateOf(false) }
     var state by remember { mutableStateOf<CurrentUiState>(CurrentUiState.Loading) }
     var refreshRequests by remember { mutableIntStateOf(0) }
+
     LaunchedEffect(location, refreshRequests) {
+
         // Keep the last reading on screen while refreshing the same place, instead of flashing back to a
         // spinner; a different place gets the spinner so the old city's numbers are never shown under the new name.
         state = (state as? CurrentUiState.Loaded)
             ?.takeIf { it.weather.location == location }
             ?.copy(isRefreshing = true)
             ?: CurrentUiState.Loading
-        state = getWeather(location).fold(
-            { CurrentUiState.Error(it.message) }
-            , { CurrentUiState.Loaded(it) }
-        )
+
+        state = getWeather(location)
+            .fold(
+                { CurrentUiState.Error(it.message) }
+                , { CurrentUiState.Loaded(it) }
+            )
+
         AppLogger.d { "current weather: $state" }
     }
     // Loaded on its own so a failure here (it is a separate Open-Meteo service) only affects its own section.
     var airQuality by remember { mutableStateOf<AirQualityUiState>(AirQualityUiState.Loading) }
-    LaunchedEffect(location, refreshRequests) {
+
+    LaunchedEffect(
+        location
+        , refreshRequests
+    ) {
         airQuality = (airQuality as? AirQualityUiState.Loaded)
             ?.takeIf { it.location == location }
             ?: AirQualityUiState.Loading
-        airQuality = getAirQuality(location).fold(
-            { AirQualityUiState.Unavailable(it.message) }
-            , { AirQualityUiState.Loaded(location, it) }
-        )
+
+        airQuality = getAirQuality(location)
+            .fold(
+                { AirQualityUiState.Unavailable(it.message) }
+                , { AirQualityUiState.Loaded(location, it) }
+            )
     }
+
     val weather = (state as? CurrentUiState.Loaded)?.weather
+
     CompositionLocalProvider(LocalContentColor provides Color.White) {
         Box(
             modifier = Modifier

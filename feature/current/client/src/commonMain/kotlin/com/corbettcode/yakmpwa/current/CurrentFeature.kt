@@ -10,7 +10,7 @@ import com.corbettcode.yakmpwa.current.data.OpenMeteoGeocodingRepository
 import com.corbettcode.yakmpwa.current.domain.GetAirQualityUseCase
 import com.corbettcode.yakmpwa.current.domain.GetCurrentWeatherUseCase
 import com.corbettcode.yakmpwa.current.domain.SearchLocationsUseCase
-import com.corbettcode.yakmpwa.current.presentation.CurrentScreen
+import com.corbettcode.yakmpwa.current.presentation.CurrentForecastScreen
 
 object CurrentFeature : Feature {
     override val title = "Current & Forecast"
@@ -26,7 +26,15 @@ object CurrentFeature : Feature {
     private val selectedLocation by lazy {
         SelectedLocation(PreferenceSelectedLocationRepository())
     }
-    @Composable override fun Content() = CurrentScreen(
+
+    /**
+     * Renders the current weather screen for the selected location.
+     *
+     * Delegates the UI to [CurrentForecastScreen], providing the use cases required to load
+     * current weather, load air quality, search locations, and manage the selected
+     * location.
+     */
+    @Composable override fun Content() = CurrentForecastScreen(
         getWeather = getWeather
         , getAirQuality = getAirQuality
         , searchLocations = searchLocations

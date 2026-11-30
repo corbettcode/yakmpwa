@@ -14,13 +14,30 @@ import androidx.compose.runtime.setValue
 import org.koin.compose.KoinApplication
 import org.koin.dsl.koinConfiguration
 
-/** One configuration for the app's lifetime; Koin is started once, not on every recomposition. */
-private val koinConfiguration = koinConfiguration { modules(koinModules) }
+/**
+ *  One configuration for the app's lifetime; Koin is started once, not on every recomposition.
+ */
+private val koinConfiguration = koinConfiguration {
+    modules(koinModules)
+}
 
-/** Starts Koin (for koinViewModel() and koinInject() in the slices) around the app shell. */
+/**
+ * Starts Koin (for koinViewModel() and koinInject() in the slices) around the app shell.
+ */
 @Composable
-fun App() = KoinApplication(configuration = koinConfiguration) { AppShell() }
+fun App() = KoinApplication(
+    configuration = koinConfiguration
+) {
+    AppShell()
+}
 
+/**
+ * Renders the main application shell.
+ *
+ * Applies the app Material theme and surface, displays a primary tab row for the
+ * configured feature list, tracks the currently selected tab in Compose state,
+ * and renders the selected feature's composable content below the tabs.
+ */
 @Composable
 private fun AppShell() = MaterialTheme {
     Surface {
