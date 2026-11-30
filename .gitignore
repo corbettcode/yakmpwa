@@ -5,3 +5,4 @@ build/
 local.properties
 *.iml
 xcuserdata/
+/kotlin-js-store/wasm/yarn.lock
