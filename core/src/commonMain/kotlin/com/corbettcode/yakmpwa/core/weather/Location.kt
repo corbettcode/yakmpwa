@@ -1,4 +1,4 @@
-package com.corbettcode.yakmpwa.current.domain
+package com.corbettcode.yakmpwa.core.weather
 
 data class Location(
     val name: String

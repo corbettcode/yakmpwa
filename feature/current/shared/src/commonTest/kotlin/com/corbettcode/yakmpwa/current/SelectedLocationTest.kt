@@ -1,12 +1,12 @@
 package com.corbettcode.yakmpwa.current
 
+import com.corbettcode.yakmpwa.core.location.PreferenceSelectedLocationRepository
+import com.corbettcode.yakmpwa.core.location.SelectedLocation
+import com.corbettcode.yakmpwa.core.network.lenientJson
 import com.corbettcode.yakmpwa.core.storage.PreferenceStore
+import com.corbettcode.yakmpwa.core.weather.Location
 import com.corbettcode.yakmpwa.current.data.GeocodingResponseDto
-import com.corbettcode.yakmpwa.current.data.PreferenceSelectedLocationRepository
-import com.corbettcode.yakmpwa.current.data.lenientJson
 import com.corbettcode.yakmpwa.current.data.toDomain
-import com.corbettcode.yakmpwa.current.domain.Location
-import com.corbettcode.yakmpwa.current.domain.SelectedLocation
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe

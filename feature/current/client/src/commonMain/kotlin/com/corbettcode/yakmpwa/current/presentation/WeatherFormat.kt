@@ -1,8 +1,9 @@
 package com.corbettcode.yakmpwa.current.presentation
 
+import com.corbettcode.yakmpwa.core.ui.WeatherDetail
+import com.corbettcode.yakmpwa.core.ui.withDecimals
+import com.corbettcode.yakmpwa.core.weather.UnitSystem
 import com.corbettcode.yakmpwa.current.domain.CurrentWeather
-import com.corbettcode.yakmpwa.current.domain.UnitSystem
-import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 import kotlinx.datetime.LocalTime
@@ -14,31 +15,9 @@ private val COMPASS_POINTS = listOf(
 
 private const val INHG_PER_HPA = 0.02953
 
-internal data class WeatherDetail(
-    val label: String
-    , val value: String
-)
-
-internal fun Double.asDegrees(): String = "${roundToInt()}°"
-
 internal fun compassPoint(
     degrees: Int
 ): String = COMPASS_POINTS[((degrees.mod(360)) / 22.5).roundToInt() % COMPASS_POINTS.size]
-
-/** Kotlin/JS prints 1.0 as "1", so decimals are formatted by hand to look the same on every target. */
-internal fun Double.withDecimals(
-    places: Int
-): String {
-    var scale = 1
-    repeat(places) { scale *= 10 }
-    val scaled = (this * scale).roundToInt()
-    val sign = if (scaled < 0) "-" else ""
-    val whole = abs(scaled) / scale
-    val fraction = (abs(scaled) % scale)
-        .toString()
-        .padStart(places, '0')
-    return if (places == 0) "$sign$whole" else "$sign$whole.$fraction"
-}
 
 internal fun CurrentWeather.observedTime(): String = observedAt.time.clockLabel(units)
 

@@ -29,8 +29,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -43,11 +41,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.corbettcode.yakmpwa.core.ui.asDegrees
+import com.corbettcode.yakmpwa.core.ui.shortName
+import com.corbettcode.yakmpwa.core.ui.weather.TemperatureRangeBar
+import com.corbettcode.yakmpwa.core.ui.weather.WeatherGlyph
+import com.corbettcode.yakmpwa.core.weather.UnitSystem
 import com.corbettcode.yakmpwa.current.domain.DailyForecast
 import com.corbettcode.yakmpwa.current.domain.HourlyForecast
 import com.corbettcode.yakmpwa.current.domain.LocalForecast
-import com.corbettcode.yakmpwa.current.domain.UnitSystem
-import kotlinx.datetime.DayOfWeek
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 
@@ -60,8 +61,6 @@ private const val PAGE_FRACTION = 0.8f
 private val WHEEL_STEP = 48.dp
 
 private val RAIN_TEXT_COLOR = Color(0xFFB3E5FC)
-private val COOL_COLOR = Color(0xFF81D4FA)
-private val WARM_COLOR = Color(0xFFFFB74D)
 
 @Composable
 internal fun ForecastSection(
@@ -317,39 +316,6 @@ private fun PrecipitationChance(
     , color = RAIN_TEXT_COLOR
 )
 
-@Composable
-private fun TemperatureRangeBar(
-    low: Double
-    , high: Double
-    , scaleLow: Double
-    , scaleHigh: Double
-    , modifier: Modifier = Modifier
-) = Canvas(modifier) {
-    val span = (scaleHigh - scaleLow).takeIf { it > 0 } ?: 1.0
-    val y = size.height / 2
-    val stroke = size.height
-    val start = ((low - scaleLow) / span).toFloat() * size.width
-    val end = ((high - scaleLow) / span).toFloat() * size.width
-    drawLine(
-        color = Color.White.copy(alpha = 0.2f)
-        , start = Offset(0f, y)
-        , end = Offset(size.width, y)
-        , strokeWidth = stroke
-        , cap = StrokeCap.Round
-    )
-    drawLine(
-        brush = Brush.horizontalGradient(
-            listOf(COOL_COLOR, WARM_COLOR)
-            , startX = 0f
-            , endX = size.width
-        )
-        , start = Offset(start, y)
-        , end = Offset(end, y)
-        , strokeWidth = stroke
-        , cap = StrokeCap.Round
-    )
-}
-
 /** 12-hour clock for imperial users, 24-hour otherwise, matching each region's usual convention. */
 private fun LocalDateTime.hourLabel(
     units: UnitSystem
@@ -360,8 +326,3 @@ private fun LocalDateTime.hourLabel(
     }
     UnitSystem.METRIC -> "${hour.toString().padStart(2, '0')}:00"
 }
-
-private fun DayOfWeek.shortName(): String = name
-    .take(3)
-    .lowercase()
-    .replaceFirstChar { it.uppercase() }

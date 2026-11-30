@@ -1,4 +1,4 @@
-package com.corbettcode.yakmpwa.current.domain
+package com.corbettcode.yakmpwa.core.weather
 
 enum class UnitSystem(
     val temperatureSymbol: String

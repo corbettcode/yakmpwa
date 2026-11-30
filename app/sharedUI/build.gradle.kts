@@ -31,6 +31,7 @@ kotlin {
         commonMain.dependencies {
             api(projects.coreUI)
             implementation(projects.feature.current.client)
+            implementation(projects.feature.history.client)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
             implementation(libs.koin.compose)

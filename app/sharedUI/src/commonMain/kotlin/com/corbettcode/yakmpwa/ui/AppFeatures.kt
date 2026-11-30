@@ -2,9 +2,10 @@ package com.corbettcode.yakmpwa.ui
 
 import com.corbettcode.yakmpwa.core.ui.Feature
 import com.corbettcode.yakmpwa.current.CurrentFeature
+import com.corbettcode.yakmpwa.history.LastTenDaysFeature
 import org.koin.core.module.Module
 
-val features: List<Feature> = listOf(CurrentFeature)
+val features: List<Feature> = listOf(CurrentFeature, LastTenDaysFeature)
 
 /** Koin modules of the slices, loaded by [App]. */
 val koinModules: List<Module> = listOf()

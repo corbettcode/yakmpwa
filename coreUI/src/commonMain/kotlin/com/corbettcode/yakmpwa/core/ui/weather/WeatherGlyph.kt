@@ -1,4 +1,4 @@
-package com.corbettcode.yakmpwa.current.presentation
+package com.corbettcode.yakmpwa.core.ui.weather
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -15,13 +15,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.corbettcode.yakmpwa.current.domain.WeatherCondition
+import com.corbettcode.yakmpwa.core.weather.WeatherCondition
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 /** The few visual families the many WMO conditions collapse into. */
-internal enum class Glyph {
+enum class Glyph {
     SUN,
     PARTLY_CLOUDY,
     CLOUD,
@@ -31,7 +31,7 @@ internal enum class Glyph {
     STORM
 }
 
-internal val WeatherCondition.glyph: Glyph
+val WeatherCondition.glyph: Glyph
     get() = when (this) {
         WeatherCondition.CLEAR, WeatherCondition.MAINLY_CLEAR -> Glyph.SUN
         WeatherCondition.PARTLY_CLOUDY -> Glyph.PARTLY_CLOUDY
@@ -47,7 +47,7 @@ internal val WeatherCondition.glyph: Glyph
     }
 
 /** Background sky for the screen, chosen so white text stays readable on every variant. */
-internal fun skyBrush(
+fun skyBrush(
     glyph: Glyph?
     , isDay: Boolean
 ): Brush = Brush.verticalGradient(
@@ -62,7 +62,7 @@ internal fun skyBrush(
     }
 )
 
-internal val SUN_COLOR = Color(0xFFFFD54F)
+val SUN_COLOR = Color(0xFFFFD54F)
 private val MOON_COLOR = Color(0xFFFFF3C4)
 private val CLOUD_COLOR = Color(0xFFF5F7FA)
 private val DARK_CLOUD_COLOR = Color(0xFFB0BEC5)

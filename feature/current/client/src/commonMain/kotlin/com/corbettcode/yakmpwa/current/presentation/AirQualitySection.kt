@@ -30,9 +30,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.corbettcode.yakmpwa.core.ui.DetailGrid
+import com.corbettcode.yakmpwa.core.ui.WeatherDetail
+import com.corbettcode.yakmpwa.core.ui.withDecimals
+import com.corbettcode.yakmpwa.core.weather.Location
 import com.corbettcode.yakmpwa.current.domain.AirQuality
 import com.corbettcode.yakmpwa.current.domain.AqiCategory
-import com.corbettcode.yakmpwa.current.domain.Location
 import kotlin.math.roundToInt
 
 /** The scale has no upper limit; past this the marker just sits at the end of the bar. */

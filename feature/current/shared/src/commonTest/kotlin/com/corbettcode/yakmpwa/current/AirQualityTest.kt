@@ -1,7 +1,7 @@
 package com.corbettcode.yakmpwa.current
 
+import com.corbettcode.yakmpwa.core.network.lenientJson
 import com.corbettcode.yakmpwa.current.data.AirQualityResponseDto
-import com.corbettcode.yakmpwa.current.data.lenientJson
 import com.corbettcode.yakmpwa.current.data.toDomain
 import com.corbettcode.yakmpwa.current.domain.AqiCategory
 import io.kotest.assertions.throwables.shouldThrow

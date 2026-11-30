@@ -2,6 +2,8 @@ package com.corbettcode.yakmpwa.current.domain
 
 import arrow.core.Either
 import com.corbettcode.yakmpwa.core.DomainError
+import com.corbettcode.yakmpwa.core.weather.Location
+import com.corbettcode.yakmpwa.core.weather.UnitSystem
 
 class GetCurrentWeatherUseCase(
     private val repository: CurrentWeatherRepository

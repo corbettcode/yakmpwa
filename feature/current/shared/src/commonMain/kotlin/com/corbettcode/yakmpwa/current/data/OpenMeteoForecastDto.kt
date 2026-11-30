@@ -1,12 +1,12 @@
 package com.corbettcode.yakmpwa.current.data
 
+import com.corbettcode.yakmpwa.core.weather.Location
+import com.corbettcode.yakmpwa.core.weather.UnitSystem
+import com.corbettcode.yakmpwa.core.weather.WeatherCondition
 import com.corbettcode.yakmpwa.current.domain.CurrentWeather
 import com.corbettcode.yakmpwa.current.domain.DailyForecast
 import com.corbettcode.yakmpwa.current.domain.HourlyForecast
 import com.corbettcode.yakmpwa.current.domain.LocalForecast
-import com.corbettcode.yakmpwa.current.domain.Location
-import com.corbettcode.yakmpwa.current.domain.UnitSystem
-import com.corbettcode.yakmpwa.current.domain.WeatherCondition
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime

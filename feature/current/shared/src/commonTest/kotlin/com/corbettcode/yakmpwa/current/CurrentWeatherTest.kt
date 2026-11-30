@@ -1,15 +1,15 @@
 package com.corbettcode.yakmpwa.current
 
 import com.corbettcode.yakmpwa.core.DomainError
-import com.corbettcode.yakmpwa.current.data.lenientJson
+import com.corbettcode.yakmpwa.core.network.lenientJson
+import com.corbettcode.yakmpwa.core.weather.Location
+import com.corbettcode.yakmpwa.core.weather.UnitSystem
+import com.corbettcode.yakmpwa.core.weather.WeatherCondition
 import com.corbettcode.yakmpwa.current.data.OpenMeteoForecastDto
 import com.corbettcode.yakmpwa.current.data.toDomain
 import com.corbettcode.yakmpwa.current.domain.CurrentWeather
 import com.corbettcode.yakmpwa.current.domain.CurrentWeatherRepository
 import com.corbettcode.yakmpwa.current.domain.GetCurrentWeatherUseCase
-import com.corbettcode.yakmpwa.current.domain.Location
-import com.corbettcode.yakmpwa.current.domain.UnitSystem
-import com.corbettcode.yakmpwa.current.domain.WeatherCondition
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf

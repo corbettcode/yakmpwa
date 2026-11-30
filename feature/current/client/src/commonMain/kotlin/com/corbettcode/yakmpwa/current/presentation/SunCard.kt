@@ -26,8 +26,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.corbettcode.yakmpwa.core.ui.weather.SUN_COLOR
 import com.corbettcode.yakmpwa.current.domain.CurrentWeather
-import com.corbettcode.yakmpwa.current.domain.UnitSystem
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.time.Duration

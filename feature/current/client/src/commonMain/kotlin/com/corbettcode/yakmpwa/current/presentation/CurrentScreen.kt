@@ -2,7 +2,6 @@ package com.corbettcode.yakmpwa.current.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
@@ -32,18 +30,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.corbettcode.yakmpwa.core.location.SelectedLocation
 import com.corbettcode.yakmpwa.core.logging.AppLogger
+import com.corbettcode.yakmpwa.core.ui.DetailGrid
+import com.corbettcode.yakmpwa.core.ui.Footer
+import com.corbettcode.yakmpwa.core.ui.asDegrees
+import com.corbettcode.yakmpwa.core.ui.weather.WeatherGlyph
+import com.corbettcode.yakmpwa.core.ui.weather.glyph
+import com.corbettcode.yakmpwa.core.ui.weather.skyBrush
 import com.corbettcode.yakmpwa.current.domain.CurrentWeather
 import com.corbettcode.yakmpwa.current.domain.GetAirQualityUseCase
 import com.corbettcode.yakmpwa.current.domain.GetCurrentWeatherUseCase
 import com.corbettcode.yakmpwa.current.domain.SearchLocationsUseCase
-import com.corbettcode.yakmpwa.current.domain.SelectedLocation
 
 sealed interface CurrentUiState {
     data object Loading : CurrentUiState
@@ -189,6 +192,8 @@ private fun CurrentConditions(
     ForecastSection(weather.forecast, weather.units)
     Spacer(Modifier.height(32.dp))
     AirQualitySection(airQuality)
+    Spacer(Modifier.height(32.dp))
+    Footer()
 }
 
 @Composable
@@ -232,49 +237,6 @@ private fun Header(
             , color = Color.White
         )
     }
-}
-
-@Composable
-internal fun DetailGrid(
-    details: List<WeatherDetail>
-) = Column(
-    modifier = Modifier.fillMaxWidth()
-    , verticalArrangement = Arrangement.spacedBy(12.dp)
-) {
-    details
-        .chunked(2)
-        .forEach { row ->
-            Row(
-                modifier = Modifier.fillMaxWidth()
-                , horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                row.forEach { detail ->
-                    DetailTile(detail, Modifier.weight(1f))
-                }
-            }
-        }
-}
-
-@Composable
-private fun DetailTile(
-    detail: WeatherDetail
-    , modifier: Modifier = Modifier
-) = Column(
-    modifier = modifier
-        .clip(RoundedCornerShape(16.dp))
-        .background(Color.White.copy(alpha = 0.15f))
-        .padding(16.dp)
-) {
-    Text(
-        text = detail.label.uppercase()
-        , style = MaterialTheme.typography.labelMedium
-        , color = LocalContentColor.current.copy(alpha = 0.75f)
-    )
-    Spacer(Modifier.height(4.dp))
-    Text(
-        text = detail.value
-        , style = MaterialTheme.typography.titleLarge
-    )
 }
 
 @Composable

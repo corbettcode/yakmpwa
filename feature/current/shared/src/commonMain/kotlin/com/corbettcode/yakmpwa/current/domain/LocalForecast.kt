@@ -1,5 +1,6 @@
 package com.corbettcode.yakmpwa.current.domain
 
+import com.corbettcode.yakmpwa.core.weather.WeatherCondition
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 

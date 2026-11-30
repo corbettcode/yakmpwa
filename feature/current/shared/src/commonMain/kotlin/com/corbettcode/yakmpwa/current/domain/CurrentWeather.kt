@@ -1,5 +1,8 @@
 package com.corbettcode.yakmpwa.current.domain
 
+import com.corbettcode.yakmpwa.core.weather.Location
+import com.corbettcode.yakmpwa.core.weather.UnitSystem
+import com.corbettcode.yakmpwa.core.weather.WeatherCondition
 import kotlinx.datetime.LocalDateTime
 
 data class CurrentWeather(

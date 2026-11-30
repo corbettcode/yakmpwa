@@ -1,4 +1,4 @@
-package com.corbettcode.yakmpwa.current.domain
+package com.corbettcode.yakmpwa.core.weather
 
 /** Sky/precipitation state, decoded from a WMO 4677 weather interpretation code. */
 enum class WeatherCondition(

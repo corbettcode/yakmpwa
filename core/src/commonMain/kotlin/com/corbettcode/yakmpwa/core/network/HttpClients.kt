@@ -1,4 +1,4 @@
-package com.corbettcode.yakmpwa.current.data
+package com.corbettcode.yakmpwa.core.network
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpRequestRetry
@@ -11,7 +11,7 @@ private const val REQUEST_TIMEOUT_MILLIS = 30_000L
 private const val MAX_RETRIES = 2
 
 /** One client per process: Ktor clients hold connection pools and are meant to be shared. */
-internal val sharedHttpClient: HttpClient by lazy {
+val sharedHttpClient: HttpClient by lazy {
     HttpClient {
         install(HttpTimeout) {
             connectTimeoutMillis = CONNECT_TIMEOUT_MILLIS
@@ -31,4 +31,4 @@ internal val sharedHttpClient: HttpClient by lazy {
     }
 }
 
-internal val lenientJson = Json { ignoreUnknownKeys = true }
+val lenientJson = Json { ignoreUnknownKeys = true }

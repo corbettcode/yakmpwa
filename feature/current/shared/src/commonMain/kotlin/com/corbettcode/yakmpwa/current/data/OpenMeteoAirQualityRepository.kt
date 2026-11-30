@@ -1,8 +1,10 @@
 package com.corbettcode.yakmpwa.current.data
 
+import com.corbettcode.yakmpwa.core.network.lenientJson
+import com.corbettcode.yakmpwa.core.network.sharedHttpClient
+import com.corbettcode.yakmpwa.core.weather.Location
 import com.corbettcode.yakmpwa.current.domain.AirQuality
 import com.corbettcode.yakmpwa.current.domain.AirQualityRepository
-import com.corbettcode.yakmpwa.current.domain.Location
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter

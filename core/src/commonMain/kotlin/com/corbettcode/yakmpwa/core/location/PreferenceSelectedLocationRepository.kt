@@ -1,9 +1,9 @@
-package com.corbettcode.yakmpwa.current.data
+package com.corbettcode.yakmpwa.core.location
 
+import com.corbettcode.yakmpwa.core.network.lenientJson
 import com.corbettcode.yakmpwa.core.storage.PreferenceStore
 import com.corbettcode.yakmpwa.core.storage.platformPreferenceStore
-import com.corbettcode.yakmpwa.current.domain.Location
-import com.corbettcode.yakmpwa.current.domain.SelectedLocationRepository
+import com.corbettcode.yakmpwa.core.weather.Location
 import kotlinx.serialization.Serializable
 
 @Serializable
